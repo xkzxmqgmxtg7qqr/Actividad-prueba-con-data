@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actividad Formativa - Álgebra Matricial</title>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #004B8D 0%, #00A5CF 100%);
+      color: white;
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px 0;
+      font-size: 30px;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: #004B8D;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .question {
+      margin-bottom: 26px;
+      padding: 18px;
+      background: #f8fafc;
+      border-left: 5px solid #00A5CF;
+      border-radius: 12px;
+    }
+
+    .question p {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #004B8D;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #003a6d;
+    }
+
+    .btn-secondary {
+      background: #00A5CF;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #0088aa;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .status.ok {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #475569;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: none;
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="hero">
+      <h1>Actividad formativa: Sistemas de ecuaciones</h1>
+      <p>
+        Esta actividad permite registrar respuestas y puntaje en una hoja de cálculo.
+        El contenido matemático puede escribirse usando LaTeX, por ejemplo:
+        \( A\mathbf{x}=\mathbf{b} \) o
+        \[
+        \begin{bmatrix}
+        1 & 2\\
+        3 & 4
+        \end{bmatrix}
+        \]
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Datos del estudiante</h2>
+
+      <div class="field">
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" placeholder="Ej.: Luis Felipe Cona" />
+      </div>
+
+      <div class="field">
+        <label for="correo">Correo institucional</label>
+        <input type="email" id="correo" placeholder="Ej.: usuario@utem.cl" />
+      </div>
+
+      <div class="field">
+        <label for="curso">Curso o sección</label>
+        <input type="text" id="curso" placeholder="Ej.: Álgebra Matricial - Sección 1" />
+      </div>
+
+      <p class="small">
+        Los datos pueden guardarse localmente en este navegador antes de enviarse a la planilla.
+      </p>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="guardarLocal()">Guardar localmente</button>
+        <button class="btn-secondary" onclick="cargarLocal()">Cargar guardado local</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Preguntas</h2>
+
+      <div class="question">
+        <p>1. Resuelve el sistema \(x+y=5\), \(x-y=1\). ¿Cuál es el valor de \(x\)?</p>
+        <input type="text" id="respuesta1" placeholder="Escribe tu respuesta" />
+      </div>
+
+      <div class="question">
+        <p>2. Si \(A=\begin{bmatrix}1&2\\3&4\end{bmatrix}\), ¿cuánto vale \(\det(A)\)?</p>
+        <input type="text" id="respuesta2" placeholder="Escribe tu respuesta" />
+      </div>
+
+      <div class="question">
+        <p>3. Explica brevemente cuándo un sistema de ecuaciones lineales tiene solución única.</p>
+        <textarea id="respuesta3" placeholder="Redacta una explicación breve"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="enviarFormulario()">Enviar respuestas</button>
+      </div>
+
+      <div id="resultado" class="result-box"></div>
+      <div id="status" class="status"></div>
+
+      <div class="footer-note">
+        Recomendación: en actividades reales puedes registrar también intento, tiempo, nivel de logro o retroalimentación automática.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
+
+    function obtenerDatosFormulario() {
+      return {
+        nombre: document.getElementById("nombre").value.trim(),
+        correo: document.getElementById("correo").value.trim(),
+        curso: document.getElementById("curso").value.trim(),
+        respuesta1: document.getElementById("respuesta1").value.trim(),
+        respuesta2: document.getElementById("respuesta2").value.trim(),
+        respuesta3: document.getElementById("respuesta3").value.trim()
+      };
+    }
+
+    function guardarLocal() {
+      const datos = obtenerDatosFormulario();
+      localStorage.setItem("actividad_algebra_datos", JSON.stringify(datos));
+      mostrarEstado("Datos guardados localmente en este navegador.", true);
+    }
+
+    function cargarLocal() {
+      const guardado = localStorage.getItem("actividad_algebra_datos");
+
+      if (!guardado) {
+        mostrarEstado("No hay datos guardados localmente.", false);
+        return;
+      }
+
+      const datos = JSON.parse(guardado);
+      document.getElementById("nombre").value = datos.nombre || "";
+      document.getElementById("correo").value = datos.correo || "";
+      document.getElementById("curso").value = datos.curso || "";
+      document.getElementById("respuesta1").value = datos.respuesta1 || "";
+      document.getElementById("respuesta2").value = datos.respuesta2 || "";
+      document.getElementById("respuesta3").value = datos.respuesta3 || "";
+
+      mostrarEstado("Datos locales cargados correctamente.", true);
+    }
+
+    function normalizarTexto(texto) {
+      return String(texto).trim().toLowerCase();
+    }
+
+    function calcularPuntaje(datos) {
+      let puntaje = 0;
+
+      if (normalizarTexto(datos.respuesta1) === "3") {
+        puntaje += 1;
+      }
+
+      if (normalizarTexto(datos.respuesta2) === "-2") {
+        puntaje += 1;
+      }
+
+      const r3 = normalizarTexto(datos.respuesta3);
+      if (
+        r3.includes("determinante") ||
+        r3.includes("matriz inversa") ||
+        r3.includes("rango") ||
+        r3.includes("independientes")
+      ) {
+        puntaje += 1;
+      }
+
+      return puntaje;
+    }
+
+    function validarDatos(datos) {
+      if (!datos.nombre) return "Debes ingresar el nombre.";
+      if (!datos.correo) return "Debes ingresar el correo.";
+      if (!datos.curso) return "Debes ingresar el curso o sección.";
+      if (!datos.respuesta1) return "Debes responder la pregunta 1.";
+      if (!datos.respuesta2) return "Debes responder la pregunta 2.";
+      if (!datos.respuesta3) return "Debes responder la pregunta 3.";
+      return null;
+    }
+
+    function mostrarEstado(mensaje, ok) {
+      const status = document.getElementById("status");
+      status.className = ok ? "status ok" : "status error";
+      status.textContent = mensaje;
+    }
+
+    function mostrarResultado(puntaje) {
+      const box = document.getElementById("resultado");
+      box.style.display = "block";
+      box.innerHTML = `<strong>Puntaje estimado:</strong> ${puntaje} de 3`;
+    }
+
+    async function enviarFormulario() {
+      const datos = obtenerDatosFormulario();
+      const error = validarDatos(datos);
+
+      if (error) {
+        mostrarEstado(error, false);
+        return;
+      }
+
+      datos.puntaje = calcularPuntaje(datos);
+      mostrarResultado(datos.puntaje);
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(datos)
+        });
+
+        const resultado = await response.json();
+
+        if (resultado.ok) {
+          mostrarEstado("Respuestas enviadas y guardadas correctamente en Google Sheets.", true);
+          localStorage.removeItem("actividad_algebra_datos");
+        } else {
+          mostrarEstado("Se produjo un error al guardar: " + (resultado.error || "error desconocido"), false);
+        }
+      } catch (err) {
+        mostrarEstado("No fue posible enviar los datos. Revisa la URL del Apps Script y la configuración de despliegue.", false);
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
